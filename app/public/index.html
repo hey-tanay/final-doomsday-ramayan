@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanay Gaikwad — Avengers: Doomsday Ticket Booking</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">TG</div>
+      <div>
+        <h1>Tanay Gaikwad™</h1>
+        <p>Avengers: Doomsday • 3-Tier AWS Ticket Booking</p>
+      </div>
+    </div>
+    <div class="status-pill" id="healthBadge">• Checking status…</div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">NOW BOOKING • MULTIVERSE PREMIERE</span>
+      <h2>Avengers: <span class="accent">Doomsday</span></h2>
+      <p class="subtitle">Powered by a production-style 3-Tier AWS Architecture (ALB → ECS Fargate → RDS PostgreSQL) with real-time seat persistence and E-Ticket generation.</p>
+      <div class="stats-grid">
+        <div class="stat-card"><span>Application</span><strong id="statApp">healthy</strong></div>
+        <div class="stat-card"><span>Database</span><strong id="statDb">demo-mode</strong></div>
+        <div class="stat-card"><span>Bookings</span><strong id="statBookings">0</strong></div>
+        <div class="stat-card"><span>Revenue</span><strong id="statRevenue">₹0</strong></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h3>1. Select Show & Seats</h3>
+        <div class="form-row">
+          <label>Cinema Hall
+            <select id="cinemaSelect">
+              <option value="IMAX 3D — Phoenix Marketcity, Pune">IMAX 3D — Phoenix Marketcity, Pune</option>
+              <option value="4DX — Pavillion Mall, Pune">4DX — Pavillion Mall, Pune</option>
+              <option value="Dolby Atmos — Westend Mall, Aundh">Dolby Atmos — Westend Mall, Aundh</option>
+            </select>
+          </label>
+          <label>Showtime
+            <select id="showtimeSelect">
+              <option value="10:30 AM">10:30 AM</option>
+              <option value="2:45 PM">2:45 PM</option>
+              <option value="7:30 PM" selected>7:30 PM</option>
+              <option value="11:00 PM">11:00 PM</option>
+            </select>
+          </label>
+        </div>
+        <div class="screen">SCREEN THIS WAY</div>
+        <div class="seat-grid" id="seatGrid"></div>
+        <div class="legend">
+          <span><i class="dot avail"></i> Available</span>
+          <span><i class="dot sel"></i> Selected</span>
+          <span><i class="dot occ"></i> Booked</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>2. Guest Details & E-Ticket</h3>
+        <form id="bookingForm">
+          <label>Full Name
+            <input type="text" id="custName" required placeholder="Enter your name" value="Tanay Gaikwad" />
+          </label>
+          <label>Email Address
+            <input type="email" id="custEmail" required placeholder="you@example.com" />
+          </label>
+          <label>Pricing Tier
+            <select id="tierSelect">
+              <option value="450" data-name="Standard">Standard — ₹450 / seat</option>
+              <option value="700" data-name="Multiverse VIP" selected>Multiverse VIP — ₹700 / seat</option>
+            </select>
+          </label>
+          <div class="summary-box">
+            <div>Selected Seats: <strong id="selectedSeatsText">None</strong></div>
+            <div>Total Amount: <strong id="totalAmountText">₹0</strong></div>
+          </div>
+          <button type="submit" class="btn-primary">Confirm Booking & Generate E-Ticket</button>
+        </form>
+        <div id="ticketResult" class="ticket hidden"></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:24px;">
+      <div class="panel-header">
+        <h3>My Bookings (3-Tier Persistent Store)</h3>
+        <button id="refreshBtn" class="btn-secondary">↻ Refresh</button>
+      </div>
+      <div id="bookingsList" class="bookings-list"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

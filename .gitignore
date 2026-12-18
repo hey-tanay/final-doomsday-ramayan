@@ -1,0 +1,13 @@
+.env
+*.tfvars
+!terraform.tfvars.example
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+node_modules/
+*.pem
+*.key
+.DS_Store
+backend.hcl
+tfplan

@@ -1,0 +1,14 @@
+{
+  "name": "tanay-gaikwad-avengers-doomsday-3tier",
+  "version": "1.0.0",
+  "description": "Tanay Gaikwad - Avengers: Doomsday 3-Tier Ticket Booking App on AWS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/app.test.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}

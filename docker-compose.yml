@@ -1,0 +1,32 @@
+services:
+  app:
+    build: ./app
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      APP_VERSION: local
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: employee_db
+      DB_USER: appuser
+      DB_PASSWORD: local-password
+      DB_SSL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: employee_db
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: local-password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d employee_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres-data:

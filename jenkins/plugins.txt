@@ -1,0 +1,8 @@
+git
+workflow-aggregator
+github
+docker-workflow
+credentials-binding
+pipeline-stage-view
+timestamper
+ws-cleanup
