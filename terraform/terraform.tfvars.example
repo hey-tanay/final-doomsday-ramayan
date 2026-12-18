@@ -1,5 +1,5 @@
 aws_region = "ap-south-1"
 project_name = "tanay-gaikwad"
 environment = "lab"
-image_tag = "v2"
+image_tag = "v3"
 # Do not put db_password here. Use TF_VAR_db_password.

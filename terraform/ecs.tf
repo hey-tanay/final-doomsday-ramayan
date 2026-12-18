@@ -45,7 +45,7 @@ resource "aws_ecs_task_definition" "app" {
         { name = "DB_PORT", value = "5432" },
         { name = "DB_NAME", value = var.db_name },
         { name = "DB_USER", value = var.db_username },
-        { name = "DB_SSL", value = "false" }
+        { name = "DB_SSL", value = "true" }
       ]
 
       secrets = [

@@ -52,8 +52,8 @@ pipeline {
       }
     }
 
-    stage('Deploy to ECS') {
-      steps { sh 'bash deploy.sh' }
+    stage('Deploy to ECS with Ansible') {
+      steps { sh 'ansible-playbook ansible/deploy.yml' }
     }
 
     stage('Verify') {

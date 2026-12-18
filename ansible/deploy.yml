@@ -1,0 +1,59 @@
+- name: Deploy new UI image to ECS
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    region: "{{ lookup('env', 'AWS_REGION') }}"
+    image_uri: "{{ lookup('env', 'REGISTRY') }}/{{ lookup('env', 'ECR_REPO') }}:{{ lookup('env', 'IMAGE_TAG') }}"
+    cluster: "{{ lookup('env', 'ECS_CLUSTER') }}"
+    service: "{{ lookup('env', 'ECS_SERVICE') }}"
+    task_family: "{{ lookup('env', 'TASK_DEFINITION') }}"
+    alb_url: "http://tanay-gaikwad-alb-41808765.ap-south-1.elb.amazonaws.com"
+  tasks:
+    - name: Get current task definition
+      ansible.builtin.command: >
+        aws ecs describe-task-definition --task-definition {{ task_family }}
+        --region {{ region }} --query taskDefinition --output json
+      register: current_td
+      changed_when: false
+
+    - name: Build new task definition with new image (keeps DB_SSL=true)
+      ansible.builtin.set_fact:
+        new_td: >-
+          {{ (current_td.stdout | from_json | dict2items
+              | rejectattr('key', 'in', ['taskDefinitionArn','revision','status',
+                  'requiresAttributes','compatibilities','registeredAt','registeredBy'])
+              | items2dict)
+             | combine({'containerDefinitions': [ (current_td.stdout | from_json).containerDefinitions[0]
+                 | combine({'image': image_uri}) ]}, recursive=true) }}
+
+    - name: Register new task definition revision
+      ansible.builtin.command:
+        cmd: aws ecs register-task-definition --region {{ region }} --cli-input-json '{{ new_td | to_json }}' --query taskDefinition.taskDefinitionArn --output text
+      register: new_arn
+      changed_when: true
+
+    - name: Update ECS service to new revision
+      ansible.builtin.command: >
+        aws ecs update-service --cluster {{ cluster }} --service {{ service }}
+        --task-definition {{ new_arn.stdout }} --region {{ region }}
+      changed_when: true
+
+    - name: Wait until service is stable
+      ansible.builtin.command: >
+        aws ecs wait services-stable --cluster {{ cluster }}
+        --services {{ service }} --region {{ region }}
+      changed_when: false
+
+    - name: Verify ALB health
+      ansible.builtin.uri:
+        url: "{{ alb_url }}/health"
+        return_content: true
+      register: health
+      retries: 12
+      delay: 15
+      until: health.status == 200
+
+    - name: Show result
+      ansible.builtin.debug:
+        msg: "Deployed {{ image_uri }} - health: {{ health.json.status }}"

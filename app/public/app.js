@@ -1,127 +1,142 @@
-const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
-const cols = [1, 2, 3, 4, 5, 6, 7, 8];
-let selectedSeats = [];
-let occupiedSeats = [];
+const ROWS = ['A','B','C','D','E','F','G','H'];
+const COLS = 10;
+const selected = new Set();
+let occupied = new Set();
 
-const cinemaSelect = document.getElementById('cinemaSelect');
-const showtimeSelect = document.getElementById('showtimeSelect');
-const tierSelect = document.getElementById('tierSelect');
-const seatGrid = document.getElementById('seatGrid');
+const $ = (id) => document.getElementById(id);
+const cinemaSelect = $('cinemaSelect');
+const showtimeSelect = $('showtimeSelect');
+const showDate = $('showDate');
+const tierSelect = $('tierSelect');
 
-async function loadStatus() {
-  const res = await fetch('/api/status');
-  const data = await res.json();
-  document.getElementById('healthBadge').textContent = `• ${data.application} • ${data.database}`;
-  document.getElementById('statApp').textContent = data.application;
-  document.getElementById('statDb').textContent = data.database;
-  document.getElementById('statBookings').textContent = data.totalBookings;
-  document.getElementById('statRevenue').textContent = `₹${data.totalRevenue}`;
-}
+showDate.value = new Date().toISOString().slice(0, 10);
 
-async function loadSeats() {
-  const url = `/api/seats?cinema=${encodeURIComponent(cinemaSelect.value)}&showtime=${encodeURIComponent(showtimeSelect.value)}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  occupiedSeats = data.occupied || [];
-  selectedSeats = selectedSeats.filter(s => !occupiedSeats.includes(s));
-  renderSeats();
-  updateSummary();
+function pricePerSeat() {
+  return Number(tierSelect.selectedOptions[0].dataset.price || 500);
 }
 
 function renderSeats() {
-  seatGrid.innerHTML = '';
-  for (const r of rows) {
-    for (const c of cols) {
-      const code = `${r}${c}`;
-      const div = document.createElement('div');
-      div.className = 'seat';
-      div.textContent = code;
-      if (occupiedSeats.includes(code)) {
-        div.classList.add('occupied');
-      } else {
-        if (selectedSeats.includes(code)) div.classList.add('selected');
-        div.addEventListener('click', () => {
-          if (selectedSeats.includes(code)) {
-            selectedSeats = selectedSeats.filter(s => s !== code);
-          } else {
-            selectedSeats.push(code);
-          }
-          renderSeats();
-          updateSummary();
-        });
-      }
-      seatGrid.appendChild(div);
+  const grid = $('seatGrid');
+  grid.innerHTML = '';
+  for (const row of ROWS) {
+    for (let col = 1; col <= COLS; col++) {
+      const id = `${row}${col}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seat' + (occupied.has(id) ? ' occupied' : selected.has(id) ? ' selected' : '');
+      btn.textContent = id;
+      btn.disabled = occupied.has(id);
+      btn.onclick = () => {
+        selected.has(id) ? selected.delete(id) : selected.add(id);
+        renderSeats(); renderSummary();
+      };
+      grid.appendChild(btn);
     }
   }
 }
 
-function updateSummary() {
-  const price = Number(tierSelect.value);
-  document.getElementById('selectedSeatsText').textContent = selectedSeats.length ? selectedSeats.join(', ') : 'None';
-  document.getElementById('totalAmountText').textContent = `₹${selectedSeats.length * price}`;
+function renderSummary() {
+  const seats = [...selected].sort();
+  $('selectedSeatsText').textContent = seats.length ? seats.join(', ') : 'none selected';
+  $('totalAmountText').textContent = '₹' + (seats.length * pricePerSeat()).toLocaleString('en-IN');
+}
+
+async function loadOccupied() {
+  const q = new URLSearchParams({ cinema: cinemaSelect.value, showtime: showtimeSelect.value });
+  try {
+    const res = await fetch(`/api/seats?${q}`);
+    const data = await res.json();
+    occupied = new Set(data.occupied || []);
+  } catch { occupied = new Set(); }
+  for (const s of [...selected]) if (occupied.has(s)) selected.delete(s);
+  renderSeats(); renderSummary();
+}
+
+async function loadStatus() {
+  try {
+    const [health, status] = await Promise.all([
+      fetch('/health').then(r => r.json()),
+      fetch('/api/status').then(r => r.json())
+    ]);
+    const badge = $('healthBadge');
+    badge.textContent = '● ' + health.status + ' · ' + health.version;
+    badge.classList.add('ok');
+    $('statBookings').textContent = status.totalBookings;
+    $('statSeats').textContent = status.totalSeatsBooked;
+    $('statRevenue').textContent = '₹' + Number(status.totalRevenue).toLocaleString('en-IN');
+    $('statDb').textContent = status.database;
+  } catch {
+    $('healthBadge').textContent = '● offline';
+  }
 }
 
 async function loadBookings() {
-  const res = await fetch('/api/bookings');
-  const data = await res.json();
-  const list = document.getElementById('bookingsList');
-  if (!data.bookings.length) {
-    list.innerHTML = '<p style="color:#94a3b8;">No bookings yet.</p>';
-    return;
+  const list = $('bookingsList');
+  try {
+    const { bookings } = await fetch('/api/bookings').then(r => r.json());
+    list.innerHTML = bookings.length ? '' : '<div class="booking">No bookings yet — be the first in Ayodhya.</div>';
+    for (const b of bookings.slice(0, 8)) {
+      const div = document.createElement('div');
+      div.className = 'booking';
+      div.innerHTML = `<div><b>${b.id}</b> · ${b.customer_name}
+        <small>${b.cinema} · ${b.showtime} · Seats ${(b.seats || []).join(', ')} · ${b.tier} · ₹${b.total_amount}</small></div>`;
+      const del = document.createElement('button');
+      del.textContent = 'Cancel';
+      del.onclick = async () => {
+        await fetch(`/api/bookings/${b.id}`, { method: 'DELETE' });
+        refreshAll();
+      };
+      div.appendChild(del);
+      list.appendChild(div);
+    }
+  } catch {
+    list.innerHTML = '<div class="booking">Could not load bookings.</div>';
   }
-  list.innerHTML = data.bookings.map(b => `
-    <div class="booking-item">
-      <div>
-        <strong>${b.id}</strong> — ${b.customer_name} (${b.seats.join(', ')})<br/>
-        <span style="font-size:12px;color:#94a3b8;">${b.cinema} • ${b.showtime} • ${b.tier} • ₹${b.total_amount}</span>
-      </div>
-      <button class="btn-del" onclick="cancelBooking('${b.id}')">Cancel</button>
-    </div>
-  `).join('');
 }
 
-window.cancelBooking = async (id) => {
-  await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
-  await Promise.all([loadStatus(), loadSeats(), loadBookings()]);
-};
+function refreshAll() { loadStatus(); loadOccupied(); loadBookings(); }
 
-document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+$('bookingForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!selectedSeats.length) return alert('Please select at least one seat.');
-  const tierOption = tierSelect.options[tierSelect.selectedIndex];
+  const result = $('ticketResult');
+  if (!selected.size) {
+    result.innerHTML = '<div class="error">Please select at least one seat.</div>';
+    return;
+  }
+  const seats = [...selected].sort();
   const payload = {
-    customer_name: document.getElementById('custName').value.trim(),
-    email: document.getElementById('custEmail').value.trim(),
+    customer_name: $('custName').value.trim(),
+    email: $('custEmail').value.trim(),
     cinema: cinemaSelect.value,
     showtime: showtimeSelect.value,
-    show_date: '2026-12-18',
-    seats: selectedSeats,
-    tier: tierOption.dataset.name,
-    total_amount: selectedSeats.length * Number(tierSelect.value)
+    show_date: showDate.value,
+    seats,
+    tier: tierSelect.value,
+    total_amount: seats.length * pricePerSeat()
   };
-  const res = await fetch('/api/bookings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
-  if (res.ok) {
+  try {
+    const res = await fetch('/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Booking failed');
     const b = data.booking;
-    const t = document.getElementById('ticketResult');
-    t.classList.remove('hidden');
-    t.innerHTML = `<strong>E-Ticket Confirmed! (${b.id})</strong><br/>Guest: ${b.customer_name}<br/>Seats: ${b.seats.join(', ')}<br/>Total: ₹${b.total_amount}`;
-    selectedSeats = [];
-    await Promise.all([loadStatus(), loadSeats(), loadBookings()]);
+    result.innerHTML = `<div class="ticket">🪔 <b>Booking confirmed!</b><br>
+      Ticket <b>${b.id}</b> · ${b.customer_name}<br>
+      ${b.cinema}<br>${b.show_date} · ${b.showtime} · Seats ${seats.join(', ')}<br>
+      ${b.tier} · Total ₹${b.total_amount}</div>`;
+    selected.clear();
+    refreshAll();
+  } catch (err) {
+    result.innerHTML = `<div class="error">${err.message}</div>`;
   }
 });
 
-cinemaSelect.addEventListener('change', loadSeats);
-showtimeSelect.addEventListener('change', loadSeats);
-tierSelect.addEventListener('change', updateSummary);
-document.getElementById('refreshBtn').addEventListener('click', () => {
-  loadStatus(); loadSeats(); loadBookings();
-});
+cinemaSelect.onchange = loadOccupied;
+showtimeSelect.onchange = loadOccupied;
+tierSelect.onchange = renderSummary;
+$('refreshBtn').onclick = refreshAll;
 
-loadStatus();
-loadSeats();
-loadBookings();
+refreshAll();

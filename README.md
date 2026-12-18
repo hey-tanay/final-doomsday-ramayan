@@ -1,4 +1,4 @@
-# ☁️ Tanay Gaikwad 3-Tier AWS DevOps Project
+# Ramayan - Tanay Gaikwad 3-Tier AWS DevOps Project (Jenkins + Ansible)
 
 A production-style employee portal deployed on AWS with **Terraform, Git, GitHub, Docker, Jenkins, ECR, ECS Fargate, ALB, RDS PostgreSQL and CloudWatch**.
 

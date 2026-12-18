@@ -1,7 +1,7 @@
 {
-  "name": "tanay-gaikwad-avengers-doomsday-3tier",
+  "name": "tanay-gaikwad-ramayan-3tier",
   "version": "1.0.0",
-  "description": "Tanay Gaikwad - Avengers: Doomsday 3-Tier Ticket Booking App on AWS",
+  "description": "Tanay Gaikwad - Ramayan 3-Tier Ticket Booking App on AWS",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

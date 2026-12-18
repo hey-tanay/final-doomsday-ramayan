@@ -6,7 +6,7 @@ let pool = null;
 // In-memory demo store for local/offline mode without RDS
 const demoBookings = [
   {
-    id: 'TG-DOOM-1001',
+    id: 'TG-RAM-1001',
     customer_name: 'Tanay Gaikwad',
     email: 'tanay@example.com',
     cinema: 'IMAX 3D — Phoenix Marketcity, Pune',

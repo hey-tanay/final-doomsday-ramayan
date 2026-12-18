@@ -14,9 +14,9 @@ cd "$(dirname "$0")/.."
 source scripts/lib/tf-backend.sh
 
 export AWS_REGION="${AWS_REGION:-ap-south-1}"
-# v2 because v1 may already exist in ECR with the old (503) code and tags are
-# immutable. For your next code change, run: IMAGE_TAG=v3 bash scripts/00-deploy-all.sh
-export IMAGE_TAG="${IMAGE_TAG:-v2}"
+# v3 because v1/v2 may already exist in ECR with old (503) code and tags are
+# immutable. For your next code change, run: IMAGE_TAG=v4 bash scripts/00-deploy-all.sh
+export IMAGE_TAG="${IMAGE_TAG:-v3}"
 : "${TF_VAR_db_password:?Set it first: export TF_VAR_db_password='your-strong-password'}"
 
 echo "=== 1/6 State bucket (automatic) + terraform init ==="

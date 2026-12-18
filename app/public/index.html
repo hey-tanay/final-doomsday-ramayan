@@ -1,99 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tanay Gaikwad — Avengers: Doomsday Ticket Booking</title>
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RAMAYAN — The Epic Begins | Tanay Gaikwad Cinemas</title>
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo-badge">TG</div>
-      <div>
-        <h1>Tanay Gaikwad™</h1>
-        <p>Avengers: Doomsday • 3-Tier AWS Ticket Booking</p>
-      </div>
+<header class="topbar">
+  <div class="brand"><span class="diya">🪔</span> TANAY GAIKWAD <span class="brand-sub">CINEMAS</span></div>
+  <div id="healthBadge" class="badge">checking…</div>
+</header>
+
+<section class="hero">
+  <p class="hero-kicker">॥ जय श्री राम ॥ &nbsp;•&nbsp; A TIMELESS EPIC RETURNS</p>
+  <h1>RAMAYAN</h1>
+  <p class="hero-tag">The Epic Begins — Ayodhya to Lanka, on the biggest screen.</p>
+  <div class="hero-meta">
+    <span>🎬 IMAX 3D</span><span>⏱ 3h 05m</span><span>🗣 Hindi</span><span>⭐ U/A</span>
+  </div>
+  <div class="stats">
+    <div><strong id="statBookings">–</strong><small>Bookings</small></div>
+    <div><strong id="statSeats">–</strong><small>Seats booked</small></div>
+    <div><strong id="statRevenue">–</strong><small>Revenue</small></div>
+    <div><strong id="statDb">–</strong><small>Database</small></div>
+  </div>
+</section>
+
+<main class="layout">
+  <section class="card">
+    <h2>1 · Choose your show</h2>
+    <label>Cinema
+      <select id="cinemaSelect">
+        <option>IMAX 3D — Phoenix Marketcity, Pune</option>
+        <option>PVR — Pavillion Mall, Pune</option>
+        <option>INOX — Amanora Mall, Pune</option>
+        <option>Cinepolis — Seasons Mall, Pune</option>
+      </select>
+    </label>
+    <label>Showtime
+      <select id="showtimeSelect">
+        <option>10:00 AM</option>
+        <option>2:00 PM</option>
+        <option selected>6:00 PM</option>
+        <option>9:30 PM</option>
+      </select>
+    </label>
+    <label>Date
+      <input type="date" id="showDate" />
+    </label>
+
+    <h2>2 · Pick your seats</h2>
+    <div class="screen">— SCREEN THIS WAY —</div>
+    <div id="seatGrid" class="seat-grid"></div>
+    <div class="legend">
+      <span><i class="seat available"></i> Available</span>
+      <span><i class="seat selected"></i> Selected</span>
+      <span><i class="seat occupied"></i> Booked</span>
     </div>
-    <div class="status-pill" id="healthBadge">• Checking status…</div>
-  </header>
+  </section>
 
-  <main class="container">
-    <section class="hero">
-      <span class="eyebrow">NOW BOOKING • MULTIVERSE PREMIERE</span>
-      <h2>Avengers: <span class="accent">Doomsday</span></h2>
-      <p class="subtitle">Powered by a production-style 3-Tier AWS Architecture (ALB → ECS Fargate → RDS PostgreSQL) with real-time seat persistence and E-Ticket generation.</p>
-      <div class="stats-grid">
-        <div class="stat-card"><span>Application</span><strong id="statApp">healthy</strong></div>
-        <div class="stat-card"><span>Database</span><strong id="statDb">demo-mode</strong></div>
-        <div class="stat-card"><span>Bookings</span><strong id="statBookings">0</strong></div>
-        <div class="stat-card"><span>Revenue</span><strong id="statRevenue">₹0</strong></div>
+  <section class="card">
+    <h2>3 · Your details</h2>
+    <form id="bookingForm">
+      <label>Full name
+        <input id="custName" type="text" placeholder="e.g. Tanay Gaikwad" required />
+      </label>
+      <label>Email
+        <input id="custEmail" type="email" placeholder="you@example.com" required />
+      </label>
+      <label>Class
+        <select id="tierSelect">
+          <option value="Rajya Sabha Premium" data-price="700">Rajya Sabha Premium — ₹700</option>
+          <option value="Ayodhya Gold" data-price="500" selected>Ayodhya Gold — ₹500</option>
+          <option value="Janata" data-price="300">Janata — ₹300</option>
+        </select>
+      </label>
+      <div class="summary">
+        <div>Seats: <strong id="selectedSeatsText">none selected</strong></div>
+        <div>Total: <strong id="totalAmountText">₹0</strong></div>
       </div>
-    </section>
+      <button type="submit" class="book-btn">🏹 Book My Seats</button>
+      <div id="ticketResult" class="ticket-result"></div>
+    </form>
 
-    <section class="grid-2">
-      <div class="panel">
-        <h3>1. Select Show & Seats</h3>
-        <div class="form-row">
-          <label>Cinema Hall
-            <select id="cinemaSelect">
-              <option value="IMAX 3D — Phoenix Marketcity, Pune">IMAX 3D — Phoenix Marketcity, Pune</option>
-              <option value="4DX — Pavillion Mall, Pune">4DX — Pavillion Mall, Pune</option>
-              <option value="Dolby Atmos — Westend Mall, Aundh">Dolby Atmos — Westend Mall, Aundh</option>
-            </select>
-          </label>
-          <label>Showtime
-            <select id="showtimeSelect">
-              <option value="10:30 AM">10:30 AM</option>
-              <option value="2:45 PM">2:45 PM</option>
-              <option value="7:30 PM" selected>7:30 PM</option>
-              <option value="11:00 PM">11:00 PM</option>
-            </select>
-          </label>
-        </div>
-        <div class="screen">SCREEN THIS WAY</div>
-        <div class="seat-grid" id="seatGrid"></div>
-        <div class="legend">
-          <span><i class="dot avail"></i> Available</span>
-          <span><i class="dot sel"></i> Selected</span>
-          <span><i class="dot occ"></i> Booked</span>
-        </div>
-      </div>
+    <div class="bookings-head">
+      <h2>Recent bookings</h2>
+      <button id="refreshBtn" type="button" class="ghost-btn">↻ Refresh</button>
+    </div>
+    <div id="bookingsList" class="bookings-list"></div>
+  </section>
+</main>
 
-      <div class="panel">
-        <h3>2. Guest Details & E-Ticket</h3>
-        <form id="bookingForm">
-          <label>Full Name
-            <input type="text" id="custName" required placeholder="Enter your name" value="Tanay Gaikwad" />
-          </label>
-          <label>Email Address
-            <input type="email" id="custEmail" required placeholder="you@example.com" />
-          </label>
-          <label>Pricing Tier
-            <select id="tierSelect">
-              <option value="450" data-name="Standard">Standard — ₹450 / seat</option>
-              <option value="700" data-name="Multiverse VIP" selected>Multiverse VIP — ₹700 / seat</option>
-            </select>
-          </label>
-          <div class="summary-box">
-            <div>Selected Seats: <strong id="selectedSeatsText">None</strong></div>
-            <div>Total Amount: <strong id="totalAmountText">₹0</strong></div>
-          </div>
-          <button type="submit" class="btn-primary">Confirm Booking & Generate E-Ticket</button>
-        </form>
-        <div id="ticketResult" class="ticket hidden"></div>
-      </div>
-    </section>
-
-    <section class="panel" style="margin-top:24px;">
-      <div class="panel-header">
-        <h3>My Bookings (3-Tier Persistent Store)</h3>
-        <button id="refreshBtn" class="btn-secondary">↻ Refresh</button>
-      </div>
-      <div id="bookingsList" class="bookings-list"></div>
-    </section>
-  </main>
-
-  <script src="app.js"></script>
+<footer>RAMAYAN • Tanay Gaikwad Cinemas • Deployed on AWS ECS Fargate via Jenkins + Ansible</footer>
+<script src="app.js"></script>
 </body>
 </html>
